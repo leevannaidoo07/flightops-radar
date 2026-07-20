@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlightOps Live Radar</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Tactical radar theme -->
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <div id="radar-panel">
+        <div class="panel-header">
+            <div class="radar-blip"></div>
+            <h1>FLIGHTOPS RADAR</h1>
+        </div>
+
+        <div id="emergency-banner" class="emergency-banner hidden"></div>
+
+        <div class="control-section">
+            <h3>SYSTEM STATUS</h3>
+            <div class="metric-grid">
+                <div class="metric-card">
+                    <span class="label">STATE</span>
+                    <span class="value green-text" id="sim-state">ONLINE</span>
+                </div>
+                <div class="metric-card">
+                    <span class="label">TRACKS</span>
+                    <span class="value" id="track-count">0</span>
+                </div>
+            </div>
+            <div class="metric-grid" style="margin-top:8px;">
+                <div class="metric-card">
+                    <span class="label">AVG ALT</span>
+                    <span class="value" id="avg-alt">--</span>
+                </div>
+                <div class="metric-card">
+                    <span class="label">BUSIEST</span>
+                    <span class="value" id="busiest-route">--</span>
+                </div>
+            </div>
+            <p class="dim-text feed-label" id="feed-label">SIMULATED ADS-B FEED &middot; LAST SYNC <span id="last-updated">--:--:--</span></p>
+        </div>
+
+        <div class="control-section">
+            <h3>DATA SOURCE</h3>
+            <div class="time-controls">
+                <button class="ctl-btn mode-btn" data-mode="simulated">SIMULATED</button>
+                <button class="ctl-btn mode-btn" data-mode="live">LIVE (OPENSKY)</button>
+            </div>
+            <p class="dim-text feed-note" id="live-status"></p>
+        </div>
+
+        <div class="control-section" id="time-control-section">
+            <h3>TIME CONTROL</h3>
+            <div class="time-controls">
+                <button class="ctl-btn" id="btn-pause" title="Pause / Resume">&#10074;&#10074;</button>
+                <button class="ctl-btn speed-btn active" data-speed="1">1&times;</button>
+                <button class="ctl-btn speed-btn" data-speed="4">4&times;</button>
+                <button class="ctl-btn speed-btn" data-speed="10">10&times;</button>
+            </div>
+        </div>
+
+        <div class="control-section">
+            <h3>TRAFFIC TREND</h3>
+            <svg id="trend-chart" viewBox="0 0 280 60" class="trend-chart"></svg>
+        </div>
+
+        <div class="control-section flight-list-section">
+            <h3>ACTIVE TRACKS</h3>
+            <input type="text" id="flight-search" placeholder="FILTER BY CALLSIGN..." autocomplete="off" />
+            <div id="flight-list" class="flight-list"></div>
+            <button class="ctl-btn full-width" id="export-csv" style="margin-top:8px;">EXPORT SNAPSHOT (CSV)</button>
+        </div>
+
+        <div class="control-section">
+            <h3>SELECTED TARGET</h3>
+            <div id="telemetry-data">
+                <p class="dim-text">Click an aircraft, or a row above, to view telemetry.</p>
+            </div>
+        </div>
+
+        <div class="control-section add-flight-section" id="add-flight-section">
+            <button class="ctl-btn full-width" id="toggle-add-flight">+ INJECT NEW TRACK</button>
+            <form id="add-flight-form" class="add-flight-form hidden">
+                <label>CALLSIGN
+                    <input type="text" id="af-callsign" maxlength="8" placeholder="e.g. SA204" required />
+                </label>
+                <label>AIRCRAFT
+                    <input type="text" id="af-model" placeholder="e.g. Boeing 737-800" required />
+                </label>
+                <div class="form-row">
+                    <label>ORIGIN
+                        <select id="af-origin"></select>
+                    </label>
+                    <label>DEST
+                        <select id="af-dest"></select>
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label>SPEED (KM/H)
+                        <input type="number" id="af-speed" value="800" min="200" max="1100" required />
+                    </label>
+                    <label>ALT (FT)
+                        <input type="number" id="af-alt" value="32000" min="0" max="45000" step="500" required />
+                    </label>
+                </div>
+                <button type="submit" class="ctl-btn full-width confirm">DEPLOY TRACK</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="map-wrap">
+        <div id="map"></div>
+        <div id="radar-sweep"></div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Flight simulation logic -->
+    <script src="app.js"></script>
+</body>
+</html>
